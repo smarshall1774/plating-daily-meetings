@@ -4,46 +4,152 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plating Daily Meeting Manager</title>
+
 <style>
 *{box-sizing:border-box}
-body{font:15px "Segoe UI",Arial,sans-serif;background:#f3f6f9;color:#203446;margin:0}
-header{background:#153e59;color:white;padding:22px}
+
+body{
+ font:15px "Segoe UI",Arial,sans-serif;
+ background:#f3f6f9;
+ color:#203446;
+ margin:0;
+}
+
+header{
+ background:#153e59;
+ color:white;
+ padding:22px;
+}
+
 h1{margin:0}
-main{max-width:1050px;margin:auto;padding:18px}
-.card{background:white;border:1px solid #d6e0e6;border-radius:9px;padding:18px;margin:14px 0}
+
+main{
+ max-width:1050px;
+ margin:auto;
+ padding:18px;
+}
+
+.card{
+ background:white;
+ border:1px solid #d6e0e6;
+ border-radius:9px;
+ padding:18px;
+ margin:14px 0;
+}
+
 h2{margin-top:0}
-label{display:block;font-weight:600;margin:12px 0 4px}
-input,select,textarea{width:100%;padding:10px;border:1px solid #9baeba;border-radius:5px;font:inherit}
+
+label{
+ display:block;
+ font-weight:600;
+ margin:12px 0 4px;
+}
+
+input,select,textarea{
+ width:100%;
+ padding:10px;
+ border:1px solid #9baeba;
+ border-radius:5px;
+ font:inherit;
+}
+
 textarea{min-height:85px}
-button{border:0;background:#17678d;color:white;padding:10px 14px;border-radius:5px;cursor:pointer;margin:5px 5px 5px 0}
-button.secondary{background:#dce7ed;color:#173e59}
-button:disabled{opacity:.5;cursor:wait}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.item{border-top:1px solid #dce5eb;padding:12px 0}
+
+button{
+ border:0;
+ background:#17678d;
+ color:white;
+ padding:10px 14px;
+ border-radius:5px;
+ cursor:pointer;
+ margin:5px 5px 5px 0;
+}
+
+button.secondary{
+ background:#dce7ed;
+ color:#173e59;
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:wait;
+}
+
+.row{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:12px;
+}
+
+.item{
+ border-top:1px solid #dce5eb;
+ padding:12px 0;
+}
+
 .muted{color:#5b6d79}
+
 .hidden{display:none!important}
+
 nav button.active{background:#12394e}
-.badge{background:#e6eff4;padding:3px 7px;border-radius:15px}
-.overdue,.error{color:#a92323!important;font-weight:bold}
-#message{white-space:pre-wrap;color:#196a36}
-.connection{padding:12px;background:#e6eff4;border-radius:6px;margin:10px 0;white-space:pre-wrap}
-button:focus,input:focus,textarea:focus,select:focus{outline:3px solid #efad44}
+
+.badge{
+ background:#e6eff4;
+ padding:3px 7px;
+ border-radius:15px;
+}
+
+.overdue,.error{
+ color:#a92323!important;
+ font-weight:bold;
+}
+
+#message{
+ white-space:pre-wrap;
+ color:#196a36;
+}
+
+.connection{
+ padding:12px;
+ background:#e6eff4;
+ border-radius:6px;
+ margin:10px 0;
+ white-space:pre-wrap;
+}
+
+button:focus,
+input:focus,
+textarea:focus,
+select:focus{
+ outline:3px solid #efad44;
+}
 </style>
+
 <script src="./msal-browser.min.js"></script>
 </head>
+
 <body>
+
 <header>
 <h1>Plating Daily Meeting Manager</h1>
 <p>Akron Plating &amp; Miller Plating</p>
 </header>
+
 <main>
+
 <div class="card">
 <h2>Microsoft 365 Connection</h2>
-<div id="connection" class="connection" aria-live="polite">Starting...</div>
+
+<div id="connection" class="connection" aria-live="polite">
+Starting...
+</div>
+
 <button id="signIn">Sign in with Microsoft 365</button>
 <button id="signOut" class="secondary hidden">Sign out</button>
 <button id="refresh" class="secondary">Refresh shared data</button>
-<p class="muted">Shared entries are stored in SharePoint and refreshed every 20 seconds.</p>
+
+<p class="muted">
+Shared entries are stored in SharePoint and refreshed every 20 seconds.
+</p>
 </div>
 
 <nav>
@@ -51,73 +157,161 @@ button:focus,input:focus,textarea:focus,select:focus{outline:3px solid #efad44}
 <button data-tab="actions">Action Items</button>
 <button data-tab="history">History</button>
 </nav>
+
 <p id="message" aria-live="polite"></p>
 
 <section id="meeting">
+
 <div class="card">
 <h2>Daily Production Meeting</h2>
+
 <div class="row">
-<div><label for="date">Date</label><input type="date" id="date"></div>
-<div><label for="site">Facility</label>
+
+<div>
+<label for="date">Date</label>
+<input type="date" id="date">
+</div>
+
+<div>
+<label for="site">Facility</label>
 <select id="site">
 <option>Both locations</option>
 <option>Akron Plating</option>
 <option>Miller Plating</option>
-</select></div>
-<div><label for="attendees">Attendees</label><input id="attendees" placeholder="Names separated by commas"></div>
+</select>
 </div>
+
+<div>
+<label for="attendees">Attendees</label>
+<input id="attendees" placeholder="Names separated by commas">
+</div>
+
+</div>
+
 <label for="agenda">Agenda and production priorities</label>
 <textarea id="agenda"></textarea>
 </div>
+
 <div class="card">
 <h2>Unfinished actions carried forward automatically</h2>
 <div id="carryover"></div>
 </div>
+
 <div class="card">
 <h2>Department updates</h2>
 <div id="notes"></div>
+
 <label for="decisions">Decisions and follow-up</label>
 <textarea id="decisions"></textarea>
+
 <button id="saveMeeting">Save meeting</button>
 </div>
+
 </section>
 
 <section id="actions" class="hidden">
+
 <div class="card">
 <h2>Add or edit an action item</h2>
+
 <form id="taskForm">
+
 <input type="hidden" id="taskId">
+
 <div class="row">
-<div><label for="title">Action *</label><input id="title" required></div>
-<div><label for="owner">Assigned employee *</label><input id="owner" required></div>
-<div><label for="due">Due date *</label><input id="due" type="date" required></div>
-<div><label for="facility">Facility</label><select id="facility"><option>Akron Plating</option><option>Miller Plating</option></select></div>
-<div><label for="department">Department</label><select id="department"></select></div>
-<div><label for="priority">Priority</label><select id="priority"><option>Normal</option><option>High</option><option>Critical</option></select></div>
-<div><label for="status">Status</label><select id="status"><option>Not Started</option><option>In Progress</option><option>Blocked</option><option>Completed</option></select></div>
+
+<div>
+<label for="title">Action *</label>
+<input id="title" required>
 </div>
-<label for="comments">Notes</label><textarea id="comments"></textarea>
+
+<div>
+<label for="owner">Assigned employee *</label>
+<input id="owner" required>
+</div>
+
+<div>
+<label for="due">Due date *</label>
+<input id="due" type="date" required>
+</div>
+
+<div>
+<label for="facility">Facility</label>
+<select id="facility">
+<option>Akron Plating</option>
+<option>Miller Plating</option>
+</select>
+</div>
+
+<div>
+<label for="department">Department</label>
+<select id="department"></select>
+</div>
+
+<div>
+<label for="priority">Priority</label>
+<select id="priority">
+<option>Normal</option>
+<option>High</option>
+<option>Critical</option>
+</select>
+</div>
+
+<div>
+<label for="status">Status</label>
+<select id="status">
+<option>Not Started</option>
+<option>In Progress</option>
+<option>Blocked</option>
+<option>Completed</option>
+</select>
+</div>
+
+</div>
+
+<label for="comments">Notes</label>
+<textarea id="comments"></textarea>
+
 <button type="submit">Save action</button>
 <button type="button" class="secondary" id="resetTask">Clear</button>
+
 </form>
 </div>
+
 <div class="card">
 <h2>Action tracker</h2>
+
 <label for="filter">Show</label>
-<select id="filter"><option>Open</option><option>All</option><option>Completed</option><option>Overdue</option></select>
+<select id="filter">
+<option>Open</option>
+<option>All</option>
+<option>Completed</option>
+<option>Overdue</option>
+</select>
+
 <div id="taskList"></div>
 </div>
+
 </section>
 
 <section id="history" class="hidden">
+
 <div class="card">
 <h2>Saved meeting history</h2>
+
 <div id="historyList"></div>
+
 <button id="exportJson">Export backup</button>
 <button id="exportCsv">Export actions CSV</button>
-<p class="muted">Exports include shared records currently loaded. Restore is disabled to prevent accidental overwrites.</p>
+
+<p class="muted">
+Exports include shared records currently loaded.
+Restore is disabled to prevent accidental overwrites.
+</p>
 </div>
+
 </section>
+
 </main>
 
 <script>
@@ -134,429 +328,942 @@ const CONFIG={
 };
 
 const departments=[
- "Medina Lab","Akron Lab","Medina Quality","Akron Quality",
- "Medina Production","Akron Production","Repairs and Maintenance"
+ "Medina Lab",
+ "Akron Lab",
+ "Medina Quality",
+ "Akron Quality",
+ "Medina Production",
+ "Akron Production",
+ "Repairs and Maintenance"
 ];
+
 const scopes=["Sites.ReadWrite.All"];
+
 const $=id=>document.getElementById(id);
-const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+
+const esc=x=>String(x??"").replace(
+ /[&<>"']/g,
+ c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c])
+);
+
 const today=()=>{
  const d=new Date();
- return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),
- String(d.getDate()).padStart(2,"0")].join("-");
+ return [
+  d.getFullYear(),
+  String(d.getMonth()+1).padStart(2,"0"),
+  String(d.getDate()).padStart(2,"0")
+ ].join("-");
 };
-const newId=()=>crypto.randomUUID?crypto.randomUUID():
- Date.now().toString(36)+Math.random().toString(36).slice(2);
+
+const newId=()=>
+ globalThis.crypto&&crypto.randomUUID
+ ?crypto.randomUUID()
+ :Date.now().toString(36)+Math.random().toString(36).slice(2);
 
 let data={tasks:[],meetings:[]};
-let auth=null,account=null,siteId="",actionListId="",meetingListId="";
-let loading=false,writing=false,ready=false;
+
+let auth=null;
+let account=null;
+let siteId="";
+let actionListId="";
+let meetingListId="";
+
+let loading=false;
+let writing=false;
 
 function notify(text,error=false){
  $("message").textContent=text;
  $("message").classList.toggle("error",error);
 }
-function connection(text){$("connection").textContent=text}
-function errorText(e){return e&&e.message?e.message:String(e)}
-function signedIn(){return !!(account&&siteId&&actionListId&&meetingListId)}
+
+function connection(text){
+ $("connection").textContent=text;
+}
+
+function errorText(e){
+ return e&&e.message?e.message:String(e);
+}
+
+function signedIn(){
+ return !!(
+  account&&
+  siteId&&
+  actionListId&&
+  meetingListId
+ );
+}
+
 function updateButtons(){
  $("signIn").classList.toggle("hidden",!!account);
  $("signOut").classList.toggle("hidden",!account);
 }
-function dateOnly(x){return String(x||"").slice(0,10)}
-function late(t){return t.status!=="Completed"&&!!t.due&&t.due<today()}
+
+function dateOnly(x){
+ return String(x||"").slice(0,10);
+}
+
+function late(t){
+ return t.status!=="Completed"&&
+ !!t.due&&
+ t.due<today();
+}
 
 $("date").value=today();
 $("due").value=today();
-$("department").innerHTML=departments.map(d=>`<option>${esc(d)}</option>`).join("");
-$("notes").innerHTML=departments.map((d,i)=>
- `<label for="n${i}">${esc(d)}</label><textarea id="n${i}"></textarea>`
+
+$("department").innerHTML=departments.map(
+ d=>`<option>${esc(d)}</option>`
+).join("");
+
+$("notes").innerHTML=departments.map(
+ (d,i)=>`
+ <label for="n${i}">${esc(d)}</label>
+ <textarea id="n${i}"></textarea>`
 ).join("");
 
 function card(t){
- return `<div class="item">
- <strong>${esc(t.title)}</strong> <span class="badge">${esc(t.status)}</span>
- ${late(t)?'<span class="overdue">Overdue</span>':""}
- <p class="muted">${esc(t.site)} | ${esc(t.dept)} | ${esc(t.owner)}
- | Due ${esc(t.due)} | ${esc(t.priority)}</p>
+ return `
+ <div class="item">
+ <strong>${esc(t.title)}</strong>
+ <span class="badge">${esc(t.status)}</span>
+
+ ${late(t)?
+ '<span class="overdue">Overdue</span>':""}
+
+ <p class="muted">
+ ${esc(t.site)} |
+ ${esc(t.dept)} |
+ ${esc(t.owner)} |
+ Due ${esc(t.due)} |
+ ${esc(t.priority)}
+ </p>
+
  <p>${esc(t.comments)}</p>
+
  <button data-edit="${esc(t.id)}">Edit</button>
- ${t.status==="Completed"?"":`<button data-done="${esc(t.id)}">Complete</button>`}
- <button class="secondary" data-delete="${esc(t.id)}">Delete</button>
+
+ ${t.status==="Completed"?"":`
+ <button data-done="${esc(t.id)}">Complete</button>`}
+
+ <button class="secondary"
+ data-delete="${esc(t.id)}">Delete</button>
+
  </div>`;
 }
 
 function render(){
+
  const selectedSite=$("site").value;
- const open=data.tasks.filter(t=>t.status!=="Completed");
- const carried=open.filter(t=>selectedSite==="Both locations"||
-  t.site===selectedSite||!t.site);
- carried.sort((a,b)=>a.due.localeCompare(b.due));
- $("carryover").innerHTML=carried.length?carried.map(card).join(""):
-  '<p class="muted">No outstanding actions.</p>';
+
+ const carried=data.tasks.filter(t=>
+  t.status!=="Completed"&&
+  (
+   selectedSite==="Both locations"||
+   t.site===selectedSite||
+   !t.site
+  )
+ );
+
+ carried.sort((a,b)=>
+  (a.due||"").localeCompare(b.due||"")
+ );
+
+ $("carryover").innerHTML=carried.length
+ ?carried.map(card).join("")
+ :'<p class="muted">No outstanding actions.</p>';
 
  const filter=$("filter").value;
+
  const filtered=data.tasks.filter(t=>
   filter==="All"||
   (filter==="Open"&&t.status!=="Completed")||
   (filter==="Completed"&&t.status==="Completed")||
   (filter==="Overdue"&&late(t))
  );
- filtered.sort((a,b)=>a.due.localeCompare(b.due));
- $("taskList").innerHTML=filtered.length?filtered.map(card).join(""):
-  '<p class="muted">No matching actions.</p>';
+
+ filtered.sort((a,b)=>
+  (a.due||"").localeCompare(b.due||"")
+ );
+
+ $("taskList").innerHTML=filtered.length
+ ?filtered.map(card).join("")
+ :'<p class="muted">No matching actions.</p>';
 
  $("historyList").innerHTML=data.meetings.slice()
- .sort((a,b)=>b.date.localeCompare(a.date))
- .map(m=>`<div class="item">
+ .sort((a,b)=>
+  (b.date||"").localeCompare(a.date||"")
+ )
+ .map(m=>`
+ <div class="item">
  <strong>${esc(m.date)} | ${esc(m.site)}</strong>
  <p>Attendees: ${esc(m.attendees)}</p>
  <p>Agenda: ${esc(m.agenda)}</p>
- ${Object.entries(m.notes||{}).map(([k,v])=>
- `<p><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join("")}
+
+ ${Object.entries(m.notes||{}).map(
+ ([k,v])=>`
+ <p><strong>${esc(k)}:</strong> ${esc(v)}</p>`
+ ).join("")}
+
  <p>Decisions: ${esc(m.decisions)}</p>
- </div>`).join("")||'<p class="muted">No saved meetings.</p>';
+ </div>
+ `).join("")||
+ '<p class="muted">No saved meetings.</p>';
 }
 
-document.querySelectorAll("nav button").forEach(b=>
- b.addEventListener("click",()=>{
-  document.querySelectorAll("main section").forEach(s=>
-   s.classList.toggle("hidden",s.id!==b.dataset.tab));
-  document.querySelectorAll("nav button").forEach(x=>
-   x.classList.toggle("active",x===b));
+document.querySelectorAll("nav button").forEach(
+ b=>b.addEventListener("click",()=>{
+
+  document.querySelectorAll("main section").forEach(
+   s=>s.classList.toggle(
+    "hidden",
+    s.id!==b.dataset.tab
+   )
+  );
+
+  document.querySelectorAll("nav button").forEach(
+   x=>x.classList.toggle("active",x===b)
+  );
+
   render();
  })
 );
+
 $("filter").addEventListener("change",render);
 $("site").addEventListener("change",render);
 
 async function getToken(){
- if(!account)throw Error("Please sign in first.");
+
+ if(!account){
+  throw Error("Please sign in first.");
+ }
+
  try{
-  const r=await auth.acquireTokenSilent({scopes,account});
+  const r=await auth.acquireTokenSilent({
+   scopes,
+   account
+  });
+
   return r.accessToken;
+
  }catch(e){
+
   if(e instanceof msal.InteractionRequiredAuthError){
-   const r=await auth.acquireTokenPopup({scopes,account});
+
+   const r=await auth.acquireTokenPopup({
+    scopes,
+    account
+   });
+
    return r.accessToken;
   }
+
   throw e;
  }
 }
 
 async function graph(path,method="GET",body=null){
+
  const accessToken=await getToken();
- const options={method,headers:{Authorization:"Bearer "+accessToken}};
+
+ const options={
+  method,
+  headers:{
+   Authorization:"Bearer "+accessToken
+  }
+ };
+
  if(body!==null){
   options.headers["Content-Type"]="application/json";
   options.body=JSON.stringify(body);
  }
- const response=await fetch("https://graph.microsoft.com/v1.0"+path,options);
+
+ const response=await fetch(
+  "https://graph.microsoft.com/v1.0"+path,
+  options
+ );
+
  if(!response.ok){
   const text=await response.text();
-  throw Error("Microsoft Graph "+response.status+": "+text.slice(0,500));
+
+  throw Error(
+   "Microsoft Graph "+response.status+
+   ": "+text.slice(0,500)
+  );
  }
+
  if(response.status===204)return null;
+
  return response.json();
 }
 
 async function graphPages(path){
- let all=[],next=path;
+
+ let all=[];
+ let next=path;
+
  while(next){
-  if(next.startsWith("https://graph.microsoft.com/v1.0")){
-   next=next.slice("https://graph.microsoft.com/v1.0".length);
+
+  if(next.startsWith(
+   "https://graph.microsoft.com/v1.0"
+  )){
+   next=next.slice(
+    "https://graph.microsoft.com/v1.0".length
+   );
   }
+
   const result=await graph(next);
+
   all.push(...(result.value||[]));
+
   next=result["@odata.nextLink"]||null;
  }
+
  return all;
 }
 
 function listPath(listId){
- return "/sites/"+encodeURIComponent(siteId)+
-  "/lists/"+encodeURIComponent(listId)+"/items";
+ return "/sites/"+
+ encodeURIComponent(siteId)+
+ "/lists/"+
+ encodeURIComponent(listId)+
+ "/items";
 }
 
 async function connectSharePoint(){
+
  try{
+
   connection("Connecting to SharePoint...");
-  const site=await graph("/sites/"+CONFIG.siteHost+":"+CONFIG.sitePath);
+
+  const site=await graph(
+   "/sites/"+
+   CONFIG.siteHost+
+   ":"+
+   CONFIG.sitePath
+  );
+
   siteId=site.id;
-  const lists=await graphPages("/sites/"+encodeURIComponent(siteId)+
-   "/lists?$select=id,displayName&$top=200");
-  actionListId=lists.find(x=>x.displayName===CONFIG.actionList)?.id||"";
-  meetingListId=lists.find(x=>x.displayName===CONFIG.meetingList)?.id||"";
+
+  const lists=await graphPages(
+   "/sites/"+
+   encodeURIComponent(siteId)+
+   "/lists?$select=id,displayName&$top=200"
+  );
+
+  actionListId=lists.find(
+   x=>x.displayName===CONFIG.actionList
+  )?.id||"";
+
+  meetingListId=lists.find(
+   x=>x.displayName===CONFIG.meetingList
+  )?.id||"";
+
   if(!actionListId||!meetingListId){
-   throw Error("SharePoint lists not found. Check list names and permissions.");
+   throw Error(
+    "SharePoint lists not found. Check list names and permissions."
+   );
   }
+
   await refreshData();
+
  }catch(e){
+
   connection("SharePoint connection failed");
-  notify("Connection failed: "+errorText(e),true);
+
+  notify(
+   "Connection failed: "+errorText(e),
+   true
+  );
  }
 }
 
 function taskFrom(item){
+
  const f=item.fields||{};
+
  return {
-  id:f.TaskID||String(item.id),spId:item.id,title:f.Title||"",
-  owner:f.Owner||"",due:dateOnly(f.DueDate),site:f.Facility||"",
-  dept:f.Department||"",priority:f.Priority||"Normal",
-  status:f.Status||"Not Started",comments:f.Comments||""
+  id:f.TaskID||String(item.id),
+  spId:item.id,
+  title:f.Title||"",
+  owner:f.Owner||"",
+  due:dateOnly(f.DueDate),
+  site:f.Facility||"",
+  dept:f.Department||"",
+  priority:f.Priority||"Normal",
+  status:f.Status||"Not Started",
+  comments:f.Comments||""
  };
 }
+
 function meetingFrom(item){
+
  const f=item.fields||{};
+
  let notes={};
- try{notes=JSON.parse(f.DepartmentNotes||"{}")}
- catch(e){notes={"Previous notes":f.DepartmentNotes||""}}
+
+ try{
+  notes=JSON.parse(f.DepartmentNotes||"{}");
+ }catch(e){
+  notes={
+   "Previous notes":f.DepartmentNotes||""
+  };
+ }
+
  return {
-  id:item.id,date:dateOnly(f.MeetingDate),site:f.Facility||"",
-  attendees:f.Attendees||"",agenda:f.Agenda||"",
-  decisions:f.Decisions||"",notes
+  id:item.id,
+  date:dateOnly(f.MeetingDate),
+  site:f.Facility||"",
+  attendees:f.Attendees||"",
+  agenda:f.Agenda||"",
+  decisions:f.Decisions||"",
+  notes
  };
 }
 
 async function refreshData(silent=false){
+
  if(!signedIn()||loading||writing)return;
+
  loading=true;
+
  try{
+
   const [tasks,meetings]=await Promise.all([
-   graphPages(listPath(actionListId)+"?$expand=fields&$top=200"),
-   graphPages(listPath(meetingListId)+"?$expand=fields&$top=200")
+
+   graphPages(
+    listPath(actionListId)+
+    "?$expand=fields&$top=200"
+   ),
+
+   graphPages(
+    listPath(meetingListId)+
+    "?$expand=fields&$top=200"
+   )
+
   ]);
+
   data.tasks=tasks.map(taskFrom);
   data.meetings=meetings.map(meetingFrom);
+
   render();
-  connection("Connected as "+(account.username||account.name)+
-   " | Last synced "+new Date().toLocaleTimeString());
-  if(!silent)notify("SharePoint connection successful.");
+
+  connection(
+   "Connected as "+
+   (account.username||account.name)+
+   " | Last synced "+
+   new Date().toLocaleTimeString()
+  );
+
+  if(!silent){
+   notify("SharePoint connection successful.");
+  }
+
  }catch(e){
+
   connection("Synchronization error");
-  notify("Refresh failed: "+errorText(e),true);
- }finally{loading=false}
+
+  notify(
+   "Refresh failed: "+errorText(e),
+   true
+  );
+
+ }finally{
+  loading=false;
+ }
 }
 
-$("refresh").addEventListener("click",()=>refreshData());
-setInterval(()=>{if(signedIn())refreshData(true)},20000);
+$("refresh").addEventListener(
+ "click",
+ ()=>refreshData()
+);
+
+setInterval(()=>{
+ if(signedIn())refreshData(true);
+},20000);
 
 function taskFields(t){
+
  return {
-  Title:t.title,TaskID:t.id,Owner:t.owner,DueDate:t.due,
-  Facility:t.site,Department:t.dept,Priority:t.priority,
-  Status:t.status,Comments:t.comments
+  Title:t.title,
+  TaskID:t.id,
+  Owner:t.owner,
+  DueDate:t.due,
+  Facility:t.site,
+  Department:t.dept,
+  Priority:t.priority,
+  Status:t.status,
+  Comments:t.comments
  };
 }
 
 async function saveTask(t){
- if(!signedIn())throw Error("Connect to SharePoint first.");
- const existing=data.tasks.find(x=>x.id===t.id);
+
+ if(!signedIn()){
+  throw Error("Connect to SharePoint first.");
+ }
+
+ const existing=data.tasks.find(
+  x=>x.id===t.id
+ );
+
  writing=true;
+
  try{
+
   if(existing){
-   await graph(listPath(actionListId)+"/"+
-    encodeURIComponent(existing.spId)+"/fields","PATCH",taskFields(t));
+
+   await graph(
+    listPath(actionListId)+
+    "/"+
+    encodeURIComponent(existing.spId)+
+    "/fields",
+    "PATCH",
+    taskFields(t)
+   );
+
   }else{
-   await graph(listPath(actionListId),"POST",{fields:taskFields(t)});
+
+   await graph(
+    listPath(actionListId),
+    "POST",
+    {fields:taskFields(t)}
+   );
   }
- }finally{writing=false}
+
+ }finally{
+  writing=false;
+ }
+
  await refreshData(true);
 }
 
 function resetTask(){
+
  $("taskForm").reset();
  $("taskId").value="";
  $("due").value=today();
 }
-$("resetTask").addEventListener("click",resetTask);
 
-$("taskForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const t={
-  id:$("taskId").value||newId(),
-  title:$("title").value.trim(),
-  owner:$("owner").value.trim(),
-  due:$("due").value,
-  site:$("facility").value,
-  dept:$("department").value,
-  priority:$("priority").value,
-  status:$("status").value,
-  comments:$("comments").value.trim()
- };
- if(!t.title||!t.owner||!t.due)return;
- try{
-  await saveTask(t);
-  resetTask();
-  notify("Action saved to SharePoint.");
- }catch(e){notify("Save failed: "+errorText(e),true)}
-});
+$("resetTask").addEventListener(
+ "click",
+ resetTask
+);
 
-document.addEventListener("click",async e=>{
- const b=e.target.closest("button");
- if(!b)return;
- const key=b.dataset.edit||b.dataset.done||b.dataset.delete;
- if(!key)return;
- const t=data.tasks.find(x=>x.id===key);
- if(!t)return;
+$("taskForm").addEventListener(
+ "submit",
+ async e=>{
 
- if(b.dataset.done){
+  e.preventDefault();
+
+  const t={
+   id:$("taskId").value||newId(),
+   title:$("title").value.trim(),
+   owner:$("owner").value.trim(),
+   due:$("due").value,
+   site:$("facility").value,
+   dept:$("department").value,
+   priority:$("priority").value,
+   status:$("status").value,
+   comments:$("comments").value.trim()
+  };
+
+  if(!t.title||!t.owner||!t.due)return;
+
   try{
-   await saveTask({...t,status:"Completed"});
-   notify("Action completed.");
-  }catch(e){notify(errorText(e),true)}
-  return;
- }
 
- if(b.dataset.delete){
-  if(!confirm("Delete this action from SharePoint for everyone?"))return;
-  if(!signedIn()){notify("Connect to SharePoint first.",true);return}
-  writing=true;
-  try{
-   await graph(listPath(actionListId)+"/"+
-    encodeURIComponent(t.spId),"DELETE");
+   await saveTask(t);
+
+   resetTask();
+
+   notify("Action saved to SharePoint.");
+
   }catch(e){
-   notify("Delete failed: "+errorText(e),true);
+
+   notify(
+    "Save failed: "+errorText(e),
+    true
+   );
+  }
+ }
+);
+
+document.addEventListener(
+ "click",
+ async e=>{
+
+  const b=e.target.closest("button");
+
+  if(!b)return;
+
+  const key=
+   b.dataset.edit||
+   b.dataset.done||
+   b.dataset.delete;
+
+  if(!key)return;
+
+  const t=data.tasks.find(
+   x=>x.id===key
+  );
+
+  if(!t)return;
+
+  if(b.dataset.done){
+
+   try{
+
+    await saveTask({
+     ...t,
+     status:"Completed"
+    });
+
+    notify("Action completed.");
+
+   }catch(e){
+    notify(errorText(e),true);
+   }
+
    return;
-  }finally{writing=false}
+  }
+
+  if(b.dataset.delete){
+
+   if(!confirm(
+    "Delete this action from SharePoint for everyone?"
+   ))return;
+
+   if(!signedIn()){
+    notify("Connect to SharePoint first.",true);
+    return;
+   }
+
+   writing=true;
+
+   try{
+
+    await graph(
+     listPath(actionListId)+
+     "/"+
+     encodeURIComponent(t.spId),
+     "DELETE"
+    );
+
+   }catch(e){
+
+    notify(
+     "Delete failed: "+errorText(e),
+     true
+    );
+
+    return;
+
+   }finally{
+    writing=false;
+   }
+
+   await refreshData(true);
+
+   notify("Action deleted.");
+
+   return;
+  }
+
+  if(b.dataset.edit){
+
+   document.querySelector(
+    '[data-tab="actions"]'
+   ).click();
+
+   $("taskId").value=t.id;
+   $("title").value=t.title;
+   $("owner").value=t.owner;
+   $("due").value=t.due;
+   $("facility").value=t.site;
+   $("department").value=t.dept;
+   $("priority").value=t.priority;
+   $("status").value=t.status;
+   $("comments").value=t.comments;
+
+   $("title").focus();
+  }
+ }
+);
+
+$("saveMeeting").addEventListener(
+ "click",
+ async()=>{
+
+  if(!signedIn()){
+   notify("Connect to SharePoint first.",true);
+   return;
+  }
+
+  const notes={};
+
+  departments.forEach(
+   (d,i)=>notes[d]=$("n"+i).value
+  );
+
+  const fields={
+   Title:
+    "Meeting "+
+    $("date").value+
+    " - "+
+    $("site").value,
+
+   MeetingDate:$("date").value,
+   Facility:$("site").value,
+   Attendees:$("attendees").value,
+   Agenda:$("agenda").value,
+   Decisions:$("decisions").value,
+   DepartmentNotes:JSON.stringify(notes)
+  };
+
+  writing=true;
+
+  try{
+
+   await graph(
+    listPath(meetingListId),
+    "POST",
+    {fields}
+   );
+
+  }catch(e){
+
+   notify(
+    "Meeting save failed: "+errorText(e),
+    true
+   );
+
+   return;
+
+  }finally{
+   writing=false;
+  }
+
   await refreshData(true);
-  notify("Action deleted.");
-  return;
- }
 
- if(b.dataset.edit){
-  document.querySelector('[data-tab="actions"]').click();
-  $("taskId").value=t.id;
-  $("title").value=t.title;
-  $("owner").value=t.owner;
-  $("due").value=t.due;
-  $("facility").value=t.site;
-  $("department").value=t.dept;
-  $("priority").value=t.priority;
-  $("status").value=t.status;
-  $("comments").value=t.comments;
-  $("title").focus();
- }
-});
+  $("agenda").value="";
+  $("decisions").value="";
 
-$("saveMeeting").addEventListener("click",async()=>{
- if(!signedIn()){notify("Connect to SharePoint first.",true);return}
- const notes={};
- departments.forEach((d,i)=>notes[d]=$("n"+i).value);
- const fields={
-  Title:"Meeting "+$("date").value+" - "+$("site").value,
-  MeetingDate:$("date").value,
-  Facility:$("site").value,
-  Attendees:$("attendees").value,
-  Agenda:$("agenda").value,
-  Decisions:$("decisions").value,
-  DepartmentNotes:JSON.stringify(notes)
- };
- writing=true;
- try{
-  await graph(listPath(meetingListId),"POST",{fields});
- }catch(e){
-  notify("Meeting save failed: "+errorText(e),true);
-  return;
- }finally{writing=false}
- await refreshData(true);
- $("agenda").value="";
- $("decisions").value="";
- departments.forEach((d,i)=>$("n"+i).value="");
- notify("Meeting saved to SharePoint.");
-});
+  departments.forEach(
+   (d,i)=>$("n"+i).value=""
+  );
+
+  notify("Meeting saved to SharePoint.");
+ }
+);
 
 function download(name,text,type){
- const url=URL.createObjectURL(new Blob([text],{type}));
+
+ const url=URL.createObjectURL(
+  new Blob([text],{type})
+ );
+
  const a=document.createElement("a");
+
  a.href=url;
  a.download=name;
  a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+ setTimeout(
+  ()=>URL.revokeObjectURL(url),
+  1000
+ );
 }
 
-$("exportJson").addEventListener("click",()=>
- download("plating-meetings.json",JSON.stringify(data,null,2),"application/json")
+$("exportJson").addEventListener(
+ "click",
+ ()=>download(
+  "plating-meetings.json",
+  JSON.stringify(data,null,2),
+  "application/json"
+ )
 );
-$("exportCsv").addEventListener("click",()=>{
- const keys=["title","owner","due","site","dept","priority","status","comments"];
- const rows=data.tasks.map(t=>keys.map(k=>
-  '"'+String(t[k]||"").replace(/"/g,'""')+'"').join(","));
- download("plating-actions.csv","\ufeff"+[keys.join(","),...rows].join("\r\n"),"text/csv");
-});
 
-$("signIn").addEventListener("click",async()=>{
- try{
-  if(!auth)throw Error("Microsoft sign-in library is not initialized.");
-  connection("Opening Microsoft sign-in...");
-  const result=await auth.loginPopup({scopes});
-  account=result.account;
-  updateButtons();
-  await connectSharePoint();
- }catch(e){
-  connection("Sign-in failed");
-  notify("Sign-in failed: "+errorText(e),true);
+$("exportCsv").addEventListener(
+ "click",
+ ()=>{
+
+  const keys=[
+   "title",
+   "owner",
+   "due",
+   "site",
+   "dept",
+   "priority",
+   "status",
+   "comments"
+  ];
+
+  const rows=data.tasks.map(
+   t=>keys.map(
+    k=>'"'+
+    String(t[k]||"").replace(/"/g,'""')+
+    '"'
+   ).join(",")
+  );
+
+  download(
+   "plating-actions.csv",
+   "\ufeff"+
+   [keys.join(","),...rows].join("\r\n"),
+   "text/csv"
+  );
  }
-});
+);
 
-$("signOut").addEventListener("click",async()=>{
- const old=account;
- account=null;
- siteId="";
- actionListId="";
- meetingListId="";
- data={tasks:[],meetings:[]};
- updateButtons();
- render();
- connection("Not connected");
- if(old){
+$("signIn").addEventListener(
+ "click",
+ async()=>{
+
   try{
-await auth.logoutPopup({
-  account: old,
-  mainWindowRedirectUri: redirectUri
-});
-  }catch(e){notify(errorText(e),true)}
+
+   if(!auth){
+    throw Error(
+     "Microsoft sign-in library is not initialized."
+    );
+   }
+
+   connection("Opening Microsoft sign-in...");
+
+   const result=await auth.loginPopup({
+    scopes
+   });
+
+   account=result.account;
+
+   updateButtons();
+
+   await connectSharePoint();
+
+  }catch(e){
+
+   connection("Sign-in failed");
+
+   notify(
+    "Sign-in failed: "+errorText(e),
+    true
+   );
+  }
  }
-});
+);
+
+$("signOut").addEventListener(
+ "click",
+ async()=>{
+
+  const old=account;
+
+  account=null;
+  siteId="";
+  actionListId="";
+  meetingListId="";
+
+  data={
+   tasks:[],
+   meetings:[]
+  };
+
+  updateButtons();
+  render();
+
+  connection("Not connected");
+
+  if(old){
+
+   try{
+
+    await auth.logoutPopup({
+     account:old,
+     mainWindowRedirectUri:
+      location.origin+location.pathname
+    });
+
+   }catch(e){
+
+    notify(errorText(e),true);
+   }
+  }
+ }
+);
 
 async function initialize(){
+
  try{
-  if(!window.msal||!window.msal.PublicClientApplication){
-   connection("Microsoft sign-in library unavailable");
-   notify("The file msal-browser.min.js did not load. Verify its filename and location in GitHub.",true);
+
+  if(
+   !window.msal||
+   !window.msal.PublicClientApplication
+  ){
+
+   connection(
+    "Microsoft sign-in library unavailable"
+   );
+
+   notify(
+    "The file msal-browser.min.js did not load. Verify its filename and location in GitHub.",
+    true
+   );
+
    return;
   }
 
   auth=new msal.PublicClientApplication({
+
    auth:{
     clientId:CONFIG.clientId,
-    authority:"https://login.microsoftonline.com/"+CONFIG.tenantId,
-    redirectUri:location.origin+location.pathname
+
+    authority:
+     "https://login.microsoftonline.com/"+
+     CONFIG.tenantId,
+
+    redirectUri:
+     location.origin+location.pathname
    },
-   cache:{cacheLocation:"sessionStorage"}
+
+   cache:{
+    cacheLocation:"sessionStorage"
+   }
+
   });
 
   if(typeof auth.initialize==="function"){
    await auth.initialize();
   }
+
   if(typeof auth.handleRedirectPromise==="function"){
    await auth.handleRedirectPromise();
   }
 
   account=auth.getAllAccounts()[0]||null;
-  ready=true;
+
   updateButtons();
 
   if(account){
+
    await connectSharePoint();
+
   }else{
+
    connection("Ready to sign in");
   }
+
  }catch(e){
+
   connection("Authentication setup failed");
-  notify("Setup failed: "+errorText(e),true);
+
+  notify(
+   "Setup failed: "+errorText(e),
+   true
+  );
  }
 }
 
@@ -565,5 +1272,6 @@ initialize();
 
 })();
 </script>
+
 </body>
 </html>
