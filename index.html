@@ -1184,7 +1184,7 @@ $("signOut").addEventListener(
     await auth.logoutPopup({
      account:old,
      mainWindowRedirectUri:
-      location.origin+location.pathname
+      new URL("auth.html", window.location.href).href
     });
 
    }catch(e){
