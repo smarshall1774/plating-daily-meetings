@@ -513,12 +513,10 @@ $("signOut").addEventListener("click",async()=>{
  connection("Not connected");
  if(old){
   try{
-   await auth.logoutPopup({
-    account:old,
-    mainWindowRedirectUri: redirectUri,location.origin+
-            location.pathname.replace(/[^/]*$/, "")+
-            "auth.html"
-   });
+await auth.logoutPopup({
+  account: old,
+  mainWindowRedirectUri: redirectUri
+});
   }catch(e){notify(errorText(e),true)}
  }
 });
