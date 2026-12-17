@@ -1,181 +1,76 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Plating Daily Meeting Manager</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  font: 15px "Segoe UI", Arial, sans-serif;
-  background: #f3f6f9;
-  color: #203446;
-  margin: 0;
-}
-
-header {
-  background: #153e59;
-  color: white;
-  padding: 22px;
-}
-
-header h1 { margin: 0; }
-
-main {
-  max-width: 1050px;
-  margin: auto;
-  padding: 18px;
-}
-
-.card {
-  background: white;
-  border: 1px solid #d6e0e6;
-  border-radius: 9px;
-  padding: 18px;
-  margin: 14px 0;
-}
-
-h2 { margin-top: 0; }
-
-label {
-  display: block;
-  font-weight: 600;
-  margin: 12px 0 4px;
-}
-
-input, select, textarea {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #9baeba;
-  border-radius: 5px;
-  font: inherit;
-}
-
-textarea { min-height: 85px; }
-
-button {
-  border: 0;
-  background: #17678d;
-  color: white;
-  padding: 10px 14px;
-  border-radius: 5px;
-  cursor: pointer;
-  margin: 5px 5px 5px 0;
-}
-
-button.secondary {
-  background: #dce7ed;
-  color: #173e59;
-}
-
-button:disabled {
-  opacity: .55;
-  cursor: wait;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
-}
-
-.item {
-  border-top: 1px solid #dce5eb;
-  padding: 12px 0;
-}
-
-.muted { color: #5b6d79; }
-.hidden { display: none !important; }
-
-nav button.active {
-  background: #12394e;
-}
-
-.badge {
-  background: #e6eff4;
-  padding: 3px 7px;
-  border-radius: 15px;
-}
-
-.overdue {
-  color: #a92323;
-  font-weight: bold;
-}
-
-#message {
-  white-space: pre-wrap;
-  color: #196a36;
-}
-
-#message.error { color: #a92323; }
-
-.connection {
-  padding: 10px;
-  background: #e6eff4;
-  border-radius: 6px;
-  margin: 10px 0;
-}
-
-button:focus, input:focus,
-textarea:focus, select:focus {
-  outline: 3px solid #efad44;
-}
+*{box-sizing:border-box}
+body{font:15px "Segoe UI",Arial,sans-serif;background:#f3f6f9;color:#203446;margin:0}
+header{background:#153e59;color:white;padding:22px}
+header h1{margin:0}
+main{max-width:1050px;margin:auto;padding:18px}
+.card{background:white;border:1px solid #d6e0e6;border-radius:9px;padding:18px;margin:14px 0}
+h2{margin-top:0}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #9baeba;border-radius:5px;font:inherit}
+textarea{min-height:85px}
+button{border:0;background:#17678d;color:white;padding:10px 14px;border-radius:5px;cursor:pointer;margin:5px 5px 5px 0}
+button.secondary{background:#dce7ed;color:#173e59}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.item{border-top:1px solid #dce5eb;padding:12px 0}
+.muted{color:#5b6d79}
+.hidden{display:none!important}
+nav button.active{background:#12394e}
+.badge{background:#e6eff4;padding:3px 7px;border-radius:15px}
+.overdue{color:#a92323;font-weight:bold}
+#message{white-space:pre-wrap;color:#196a36}
+#message.error{color:#a92323}
+.connection{padding:12px;background:#e6eff4;border-radius:6px;margin:10px 0}
+button:focus,input:focus,textarea:focus,select:focus{outline:3px solid #efad44}
 </style>
 
-<!-- Microsoft authentication library -->
 <script src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
+<script>
+if(typeof window.msal==="undefined"){
+ document.write('<script src="https://alcdn.msftauth.net/browser/2.35.0/js/msal-browser.min.js"><\/script>');
+}
+</script>
 
 </head>
-
 <body>
 
 <header>
-  <h1>Plating Daily Meeting Manager</h1>
-  <p>Akron Plating &amp; Miller Plating</p>
+<h1>Plating Daily Meeting Manager</h1>
+<p>Akron Plating &amp; Miller Plating</p>
 </header>
 
 <main>
 
 <div class="card">
-  <h2>Microsoft 365 Connection</h2>
+<h2>Microsoft 365 Connection</h2>
 
-  <div id="connection" class="connection" aria-live="polite">
-    Not connected
-  </div>
+<div id="connection" class="connection" aria-live="polite">
+Checking Microsoft connection...
+</div>
 
-  <button id="signIn">
-    Sign in with Microsoft 365
-  </button>
+<button id="signIn">Sign in with Microsoft 365</button>
+<button id="signOut" class="secondary hidden">Sign out</button>
+<button id="refresh" class="secondary">Refresh shared data</button>
 
-  <button id="signOut" class="secondary hidden">
-    Sign out
-  </button>
-
-  <button id="refresh" class="secondary">
-    Refresh shared data
-  </button>
-
-  <p class="muted">
-    All employee entries are stored in SharePoint.
-    Shared information refreshes automatically every 20 seconds.
-  </p>
+<p class="muted">
+Employee entries are saved to SharePoint.
+Shared information refreshes automatically every 20 seconds.
+</p>
 </div>
 
 <nav>
-  <button data-tab="meeting" class="active">
-    Daily Meeting
-  </button>
-
-  <button data-tab="actions">
-    Action Items
-  </button>
-
-  <button data-tab="history">
-    History
-  </button>
+<button data-tab="meeting" class="active">Daily Meeting</button>
+<button data-tab="actions">Action Items</button>
+<button data-tab="history">History</button>
 </nav>
 
 <p id="message" aria-live="polite"></p>
@@ -183,60 +78,46 @@ textarea:focus, select:focus {
 <section id="meeting">
 
 <div class="card">
-  <h2>Daily Production Meeting</h2>
+<h2>Daily Production Meeting</h2>
 
-  <div class="row">
+<div class="row">
+<div>
+<label for="date">Date</label>
+<input type="date" id="date">
+</div>
 
-    <div>
-      <label for="date">Date</label>
-      <input type="date" id="date">
-    </div>
+<div>
+<label for="site">Facility</label>
+<select id="site">
+<option>Both locations</option>
+<option>Akron Plating</option>
+<option>Miller Plating</option>
+</select>
+</div>
 
-    <div>
-      <label for="site">Facility</label>
-      <select id="site">
-        <option>Both locations</option>
-        <option>Akron Plating</option>
-        <option>Miller Plating</option>
-      </select>
-    </div>
+<div>
+<label for="attendees">Attendees</label>
+<input id="attendees" placeholder="Names separated by commas">
+</div>
+</div>
 
-    <div>
-      <label for="attendees">Attendees</label>
-      <input id="attendees"
-             placeholder="Names separated by commas">
-    </div>
-
-  </div>
-
-  <label for="agenda">
-    Agenda and production priorities
-  </label>
-
-  <textarea id="agenda"></textarea>
+<label for="agenda">Agenda and production priorities</label>
+<textarea id="agenda"></textarea>
 </div>
 
 <div class="card">
-  <h2>Unfinished actions carried forward automatically</h2>
-  <div id="carryover"></div>
+<h2>Unfinished actions carried forward automatically</h2>
+<div id="carryover"></div>
 </div>
 
 <div class="card">
+<h2>Department updates</h2>
+<div id="notes"></div>
 
-  <h2>Department updates</h2>
+<label for="decisions">Decisions and follow-up</label>
+<textarea id="decisions"></textarea>
 
-  <div id="notes"></div>
-
-  <label for="decisions">
-    Decisions and follow-up
-  </label>
-
-  <textarea id="decisions"></textarea>
-
-  <button id="saveMeeting">
-    Save meeting
-  </button>
-
+<button id="saveMeeting">Save meeting</button>
 </div>
 
 </section>
@@ -244,7 +125,107 @@ textarea:focus, select:focus {
 <section id="actions" class="hidden">
 
 <div class="card">
+<h2>Add or edit an action item</h2>
 
-  <h2>Add or edit an action item</h2>
+<form id="taskForm">
+<input type="hidden" id="taskId">
 
-  <form id="taskForm
+<div class="row">
+
+<div>
+<label for="title">Action *</label>
+<input id="title" required>
+</div>
+
+<div>
+<label for="owner">Assigned employee *</label>
+<input id="owner" required>
+</div>
+
+<div>
+<label for="due">Due date *</label>
+<input id="due" type="date" required>
+</div>
+
+<div>
+<label for="facility">Facility</label>
+<select id="facility">
+<option>Akron Plating</option>
+<option>Miller Plating</option>
+</select>
+</div>
+
+<div>
+<label for="department">Department</label>
+<select id="department"></select>
+</div>
+
+<div>
+<label for="priority">Priority</label>
+<select id="priority">
+<option>Normal</option>
+<option>High</option>
+<option>Critical</option>
+</select>
+</div>
+
+<div>
+<label for="status">Status</label>
+<select id="status">
+<option>Not Started</option>
+<option>In Progress</option>
+<option>Blocked</option>
+<option>Completed</option>
+</select>
+</div>
+
+</div>
+
+<label for="comments">Notes</label>
+<textarea id="comments"></textarea>
+
+<button type="submit">Save action</button>
+<button type="button" class="secondary" id="resetTask">Clear</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Action tracker</h2>
+
+<label for="filter">Show</label>
+<select id="filter">
+<option>Open</option>
+<option>All</option>
+<option>Completed</option>
+<option>Overdue</option>
+</select>
+
+<div id="taskList"></div>
+</div>
+
+</section>
+
+<section id="history" class="hidden">
+
+<div class="card">
+<h2>Saved meeting history</h2>
+<div id="historyList"></div>
+
+<button id="exportJson">Export backup</button>
+<button id="exportCsv">Export actions CSV</button>
+</div>
+
+</section>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+
+const CONFIG={
+ clientId:"54a8d78b-8b8e-46a6-a81c-603d6bfc38bd",
+ tenantId:"47603f5b-6d68-429e-98ed-e28be451c33a",
+ siteHost:"akronplating1774.sharepoint.com",
+ sitePath:"/sites/PlatingDailyMeetingManager",
+ actionList:"Plating Action Items",
