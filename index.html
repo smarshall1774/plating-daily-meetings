@@ -1,1 +1,250 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plating Daily Meeting Manager</title><style>body{font:15px Segoe UI,Arial,sans-serif;background:#f3f6f9;color:#203446;margin:0}header{background:#153e59;color:white;padding:22px}main{max-width:1050px;margin:auto;padding:18px}.card{background:white;border:1px solid #d6e0e6;border-radius:9px;padding:18px;margin:14px 0}h1{margin:0}h2{margin-top:0}label{display:block;font-weight:600;margin:12px 0 4px}input,select,textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #9baeba;border-radius:5px;font:inherit}textarea{min-height:85px}button{border:0;background:#17678d;color:white;padding:10px 14px;border-radius:5px;cursor:pointer;margin:5px 5px 5px 0}button.secondary{background:#dce7ed;color:#173e59}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.item{border-top:1px solid #dce5eb;padding:12px 0}.muted{color:#5b6d79}.hidden{display:none}nav button.active{background:#12394e}.badge{background:#e6eff4;padding:3px 7px;border-radius:15px}.overdue{color:#a92323;font-weight:bold}#message{color:#196a36}button:focus,input:focus,textarea:focus,select:focus{outline:3px solid #efad44}</style></head><body><header><h1>Plating Daily Meeting Manager</h1><p>Akron Plating &amp; Miller Plating</p></header><main><nav><button data-tab="meeting" class="active">Daily Meeting</button><button data-tab="actions">Action Items</button><button data-tab="history">History</button></nav><p id="message" aria-live="polite"></p><section id="meeting"><div class="card"><h2>Daily Production Meeting</h2><div class="row"><div><label for="date">Date</label><input type="date" id="date"></div><div><label for="site">Facility</label><select id="site"><option>Both locations</option><option>Akron Plating</option><option>Miller Plating</option></select></div><div><label for="attendees">Attendees</label><input id="attendees" placeholder="Names separated by commas"></div></div><label for="agenda">Agenda and production priorities</label><textarea id="agenda"></textarea></div><div class="card"><h2>Unfinished actions carried forward automatically</h2><div id="carryover"></div></div><div class="card"><h2>Department updates</h2><div id="notes"></div><label for="decisions">Decisions and follow-up</label><textarea id="decisions"></textarea><button id="saveMeeting">Save meeting</button></div></section><section id="actions" class="hidden"><div class="card"><h2>Add or edit an action item</h2><form id="taskForm"><input type="hidden" id="taskId"><div class="row"><div><label for="title">Action *</label><input id="title" required></div><div><label for="owner">Assigned employee *</label><input id="owner" required></div><div><label for="due">Due date *</label><input id="due" type="date" required></div><div><label for="facility">Facility</label><select id="facility"><option>Akron Plating</option><option>Miller Plating</option></select></div><div><label for="department">Department</label><select id="department"></select></div><div><label for="priority">Priority</label><select id="priority"><option>Normal</option><option>High</option><option>Critical</option></select></div><div><label for="status">Status</label><select id="status"><option>Not Started</option><option>In Progress</option><option>Blocked</option><option>Completed</option></select></div></div><label for="comments">Notes</label><textarea id="comments"></textarea><button type="submit">Save action</button><button type="button" class="secondary" id="resetTask">Clear</button></form></div><div class="card"><h2>Action tracker</h2><label for="filter">Show</label><select id="filter"><option>Open</option><option>All</option><option>Completed</option><option>Overdue</option></select><div id="taskList"></div></div></section><section id="history" class="hidden"><div class="card"><h2>Saved meeting history</h2><div id="historyList"></div><button id="exportJson">Export backup</button><button id="exportCsv">Export actions CSV</button><label for="restore">Restore backup JSON</label><input type="file" accept=".json,application/json" id="restore"></div></section></main><script>(()=>{'use strict';const departments=['Medina Lab','Akron Lab','Medina Quality','Akron Quality','Medina Production','Akron Production','Repairs and Maintenance'];const $=id=>document.getElementById(id);const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const today=()=>new Date().toLocaleDateString('en-CA');const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);let data={tasks:[],meetings:[]};try{let v=JSON.parse(localStorage.getItem('platingMeetingManager_v1'));if(v&&Array.isArray(v.tasks)&&Array.isArray(v.meetings))data=v}catch(e){}$('date').value=today();$('due').value=today();$('department').innerHTML=departments.map(d=>'<option>'+esc(d)+'</option>').join('');$('notes').innerHTML=departments.map((d,i)=>'<label for="n'+i+'">'+esc(d)+'</label><textarea id="n'+i+'"></textarea>').join('');function notify(s){$('message').textContent=s}function persist(){localStorage.setItem('platingMeetingManager_v1',JSON.stringify(data));render()}function late(t){return t.status!=='Completed'&&t.due<today()}function card(t){return '<div class="item"><strong>'+esc(t.title)+'</strong> <span class="badge">'+esc(t.status)+'</span> '+(late(t)?'<span class="overdue">Overdue</span>':'')+'<p class="muted">'+esc(t.site||'Unassigned facility')+' | '+esc(t.dept)+' | '+esc(t.owner)+' | Due '+esc(t.due)+' | '+esc(t.priority)+'</p><p>'+esc(t.comments||'')+'</p><button data-edit="'+esc(t.id)+'">Edit</button>'+(t.status==='Completed'?'':'<button data-done="'+esc(t.id)+'">Complete</button>')+'<button class="secondary" data-delete="'+esc(t.id)+'">Delete</button></div>'}function render(){let open=data.tasks.filter(t=>t.status!=='Completed'),s=$('site').value;let carried=open.filter(t=>s==='Both locations'||t.site===s||!t.site);$('carryover').innerHTML=carried.length?carried.sort((a,b)=>a.due.localeCompare(b.due)).map(card).join(''):'<p class="muted">No outstanding actions.</p>';let f=$('filter').value;let ts=data.tasks.filter(t=>f==='All'||f==='Open'&&t.status!=='Completed'||f==='Completed'&&t.status==='Completed'||f==='Overdue'&&late(t));$('taskList').innerHTML=ts.length?ts.sort((a,b)=>a.due.localeCompare(b.due)).map(card).join(''):'<p class="muted">No matching actions.</p>';$('historyList').innerHTML=data.meetings.slice().reverse().map(m=>'<div class="item"><strong>'+esc(m.date)+' | '+esc(m.site)+'</strong><p>Attendees: '+esc(m.attendees)+'</p><p>Agenda: '+esc(m.agenda)+'</p>'+Object.entries(m.notes||{}).map(([k,v])=>'<p><strong>'+esc(k)+':</strong> '+esc(v)+'</p>').join('')+'<p>Decisions: '+esc(m.decisions)+'</p></div>').join('')||'<p class="muted">No saved meetings.</p>'}function reset(){ $('taskForm').reset();$('taskId').value='';$('due').value=today()}$('resetTask').addEventListener('click',reset);$('filter').addEventListener('change',render);$('site').addEventListener('change',render);document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()}));$('taskForm').addEventListener('submit',e=>{e.preventDefault();let t={id:$('taskId').value||id(),title:$('title').value.trim(),owner:$('owner').value.trim(),due:$('due').value,site:$('facility').value,dept:$('department').value,priority:$('priority').value,status:$('status').value,comments:$('comments').value.trim()};if(!t.title||!t.owner||!t.due)return;let i=data.tasks.findIndex(x=>x.id===t.id);if(i<0)data.tasks.push(t);else data.tasks[i]=t;persist();reset();notify('Action saved.')});document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let k=b.dataset.edit||b.dataset.done||b.dataset.delete;if(!k)return;let t=data.tasks.find(x=>x.id===k);if(!t)return;if(b.dataset.done){t.status='Completed';persist()}else if(b.dataset.delete){if(confirm('Delete this action?')){data.tasks=data.tasks.filter(x=>x.id!==k);persist()}}else{document.querySelector('[data-tab="actions"]').click();$('taskId').value=t.id;for(let [key,field] of Object.entries({title:'title',owner:'owner',due:'due',site:'facility',dept:'department',priority:'priority',status:'status',comments:'comments'}))$(field).value=t[key]||'';$('title').focus()}});$('saveMeeting').addEventListener('click',()=>{let notes={};departments.forEach((d,i)=>notes[d]=$('n'+i).value);data.meetings.push({date:$('date').value,site:$('site').value,attendees:$('attendees').value,agenda:$('agenda').value,decisions:$('decisions').value,notes});persist();$('agenda').value='';$('decisions').value='';departments.forEach((d,i)=>$('n'+i).value='');notify('Meeting saved.')});function download(name,text,type){let url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}$('exportJson').addEventListener('click',()=>download('plating-meetings.json',JSON.stringify(data,null,2),'application/json'));$('exportCsv').addEventListener('click',()=>{let keys=['title','owner','due','site','dept','priority','status','comments'];download('plating-actions.csv','\ufeff'+[keys.join(','),...data.tasks.map(t=>keys.map(k=>'"'+String(t[k]||'').replace(/"/g,'""')+'"').join(','))].join('\r\n'),'text/csv')});$('restore').addEventListener('change',async e=>{try{let v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v.tasks)||!Array.isArray(v.meetings))throw Error();if(confirm('Replace current local data with this backup?')){data=v;persist();notify('Backup restored.')}}catch(x){notify('Invalid backup.')}e.target.value=''});render()})();</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Plating Daily Meeting Manager</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font: 15px "Segoe UI", Arial, sans-serif;
+  background: #f3f6f9;
+  color: #203446;
+  margin: 0;
+}
+
+header {
+  background: #153e59;
+  color: white;
+  padding: 22px;
+}
+
+header h1 { margin: 0; }
+
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 18px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #d6e0e6;
+  border-radius: 9px;
+  padding: 18px;
+  margin: 14px 0;
+}
+
+h2 { margin-top: 0; }
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0 4px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #9baeba;
+  border-radius: 5px;
+  font: inherit;
+}
+
+textarea { min-height: 85px; }
+
+button {
+  border: 0;
+  background: #17678d;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin: 5px 5px 5px 0;
+}
+
+button.secondary {
+  background: #dce7ed;
+  color: #173e59;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.item {
+  border-top: 1px solid #dce5eb;
+  padding: 12px 0;
+}
+
+.muted { color: #5b6d79; }
+.hidden { display: none !important; }
+
+nav button.active {
+  background: #12394e;
+}
+
+.badge {
+  background: #e6eff4;
+  padding: 3px 7px;
+  border-radius: 15px;
+}
+
+.overdue {
+  color: #a92323;
+  font-weight: bold;
+}
+
+#message {
+  white-space: pre-wrap;
+  color: #196a36;
+}
+
+#message.error { color: #a92323; }
+
+.connection {
+  padding: 10px;
+  background: #e6eff4;
+  border-radius: 6px;
+  margin: 10px 0;
+}
+
+button:focus, input:focus,
+textarea:focus, select:focus {
+  outline: 3px solid #efad44;
+}
+</style>
+
+<!-- Microsoft authentication library -->
+<script src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
+
+</head>
+
+<body>
+
+<header>
+  <h1>Plating Daily Meeting Manager</h1>
+  <p>Akron Plating &amp; Miller Plating</p>
+</header>
+
+<main>
+
+<div class="card">
+  <h2>Microsoft 365 Connection</h2>
+
+  <div id="connection" class="connection" aria-live="polite">
+    Not connected
+  </div>
+
+  <button id="signIn">
+    Sign in with Microsoft 365
+  </button>
+
+  <button id="signOut" class="secondary hidden">
+    Sign out
+  </button>
+
+  <button id="refresh" class="secondary">
+    Refresh shared data
+  </button>
+
+  <p class="muted">
+    All employee entries are stored in SharePoint.
+    Shared information refreshes automatically every 20 seconds.
+  </p>
+</div>
+
+<nav>
+  <button data-tab="meeting" class="active">
+    Daily Meeting
+  </button>
+
+  <button data-tab="actions">
+    Action Items
+  </button>
+
+  <button data-tab="history">
+    History
+  </button>
+</nav>
+
+<p id="message" aria-live="polite"></p>
+
+<section id="meeting">
+
+<div class="card">
+  <h2>Daily Production Meeting</h2>
+
+  <div class="row">
+
+    <div>
+      <label for="date">Date</label>
+      <input type="date" id="date">
+    </div>
+
+    <div>
+      <label for="site">Facility</label>
+      <select id="site">
+        <option>Both locations</option>
+        <option>Akron Plating</option>
+        <option>Miller Plating</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="attendees">Attendees</label>
+      <input id="attendees"
+             placeholder="Names separated by commas">
+    </div>
+
+  </div>
+
+  <label for="agenda">
+    Agenda and production priorities
+  </label>
+
+  <textarea id="agenda"></textarea>
+</div>
+
+<div class="card">
+  <h2>Unfinished actions carried forward automatically</h2>
+  <div id="carryover"></div>
+</div>
+
+<div class="card">
+
+  <h2>Department updates</h2>
+
+  <div id="notes"></div>
+
+  <label for="decisions">
+    Decisions and follow-up
+  </label>
+
+  <textarea id="decisions"></textarea>
+
+  <button id="saveMeeting">
+    Save meeting
+  </button>
+
+</div>
+
+</section>
+
+<section id="actions" class="hidden">
+
+<div class="card">
+
+  <h2>Add or edit an action item</h2>
+
+  <form id="taskForm
