@@ -515,7 +515,7 @@ $("signOut").addEventListener("click",async()=>{
   try{
    await auth.logoutPopup({
     account:old,
-    mainWindowRedirectUri:redirectUri,location.origin+
+    mainWindowRedirectUri: redirectUri,location.origin+
             location.pathname.replace(/[^/]*$/, "")+
             "auth.html"
    });
