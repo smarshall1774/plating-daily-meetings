@@ -1226,7 +1226,7 @@ async function initialize(){
      CONFIG.tenantId,
 
     redirectUri:
-     location.origin+location.pathname
+      new URL("auth.html", window.location.href).href
    },
 
    cache:{
